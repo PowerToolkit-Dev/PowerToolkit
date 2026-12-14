@@ -1,0 +1,9 @@
+## 0.4.3
+- cmdlog.ps1
+- Update (new switches)
+
+## 0.4.4.5
+- Update (More switches. Use update -h to see))
+
+## 0.4.5
+- Filescan (More switches again!)
