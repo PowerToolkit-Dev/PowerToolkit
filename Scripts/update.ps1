@@ -262,6 +262,13 @@ try {
     }
 
     Set-Content -Path $VersionFile -Value "$target" -Encoding ASCII
+        $package = Join-Path $InstallDir 'package'
+    if (Test-Path $package) {
+        foreach ($f in 'install.ps1', 'Uninstall.ps1', 'Install-Toolkit.bat', 'Uninstall-Toolkit.bat', 'version.txt') {
+            $p = Join-Path $root $f
+            if (Test-Path $p) { Copy-Item -LiteralPath $p -Destination $package -Force }
+        }
+    }
 
     # ---- Make sure the toolkit folder is on PATH ----
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
