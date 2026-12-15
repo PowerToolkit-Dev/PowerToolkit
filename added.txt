@@ -7,3 +7,6 @@
 
 ## 0.4.5
 - Filescan (More switches again!)
+
+## 0.4.6
+No Changes
