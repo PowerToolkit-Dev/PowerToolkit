@@ -16,3 +16,7 @@
 - Installation now works with just install.bat No need for the whole folder
 - Filescan is faster, smarter, and even more switches
 - Uninstall is even cleaner with PATH restoration
+
+## 0.4.6
+- Basic Functionality updates
+- Update.ps1 now updates install.ps1 and install.bat files
