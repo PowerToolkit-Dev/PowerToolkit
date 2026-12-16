@@ -123,7 +123,7 @@ SWITCHES (can be combined, e.g. -ds or -ac)
   -s  Include system files            filescan *.dll -ds
   -f  Pick a folder in a window       filescan resume -f
   .   Search the current folder       filescan resume .
-  -o  Save results to a CSV file      filescan resume -o records.csv
+  -o  Save results to a CSV file      f resume -o test.csv  or  -o Downloads\test.csv
   -r  Sort by size, largest first     filescan resume -r
   -u  Show duplicate contents only    filescan resume -u
   -x  Recycle listed results          filescan -x !3 !5  or  -x !1-6
@@ -176,7 +176,7 @@ function Show-File([string]$path) {
     Write-Host "`n$path" -ForegroundColor Green
     Write-Host "Accessed: $($info.LastAccessTime.ToString('yyyy-MM-dd HH:mm'))" -ForegroundColor Yellow
     Write-Host "Modified: $($info.LastWriteTime.ToString('yyyy-MM-dd HH:mm'))" -ForegroundColor Yellow
-    explorer.exe /select, "$path"
+    Start-Process explorer.exe -ArgumentList "/select,`"$path`""
 }
 
 # ------------------------------------------------------------
@@ -440,7 +440,31 @@ if ($wantOutput) {
     Write-Warning "-o needs a file name, e.g. -o records.csv"
 }
 if ($outFile) {
-    if ($outFile -notmatch '\.csv$') { $outFile += ".csv" }
+    # Downloads\x.csv, Desktop\x.csv, Documents\x.csv, a full path, or a bare name (Save As window)
+    $places = @{
+        downloads = Join-Path $env:USERPROFILE 'Downloads'
+        desktop   = [Environment]::GetFolderPath('Desktop')
+        documents = [Environment]::GetFolderPath('MyDocuments')
+    }
+    $first, $rest = $outFile -split '[\\/]', 2
+    if ($rest -and $places.ContainsKey($first.ToLower())) {
+        $outFile = Join-Path $places[$first.ToLower()] $rest
+    }
+    elseif ($outFile -notmatch '[\\/]') {
+        Add-Type -AssemblyName System.Windows.Forms
+        $owner = [System.Windows.Forms.Form]@{ TopMost = $true }
+        $dlg = [System.Windows.Forms.SaveFileDialog]::new()
+        $dlg.FileName = $outFile
+        $dlg.Filter = 'CSV file (*.csv)|*.csv'
+        $dlg.InitialDirectory = [Environment]::GetFolderPath('Desktop')
+        $answer = $dlg.ShowDialog($owner)
+        $owner.Dispose()
+        if ($answer -ne [System.Windows.Forms.DialogResult]::OK) {
+            Write-Host "Not saved." -ForegroundColor DarkGray
+            return
+        }
+        $outFile = $dlg.FileName
+    }
     $csvColumns = @("Name")
     if ($compare -or $useAccessed) { $csvColumns += "Accessed" }
     if ($compare -or -not $useAccessed) { $csvColumns += "Modified" }

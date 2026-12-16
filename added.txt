@@ -10,3 +10,11 @@
 
 ## 0.4.6
 No Changes
+
+## 0.5.0
+- f.ps1
+- Filescan (Allows the csv file from -o switch to be saved at a user location)
+- Update (this now has a -v switch which shows version)
+- Sysaudit (revamped, new -v switch)
+- Battery (Revamped)
+- Overview (Revamped and a new switch)

@@ -19,13 +19,12 @@ $defaults = @{
     "elevate"       = @{ Cat = "App Control"; Desc = "Open an elevated Administrator terminal in current folder." }
     "export"        = @{ Cat = "Maintenance"; Desc = "Export entire toolkit into a portable setup file on Desktop." }
     "filescan"      = @{ Cat = "File Search"; Desc = "Find files by name, age or folder. Type 'filescan -h'." }
+    "f" = @{ Cat = "File Search"; Desc = "Short form for filescan"}
     "off"           = @{ Cat = "App Control"; Desc = "Turn system features off." }
     "on"            = @{ Cat = "App Control"; Desc = "Turn system features on." }
-    "findfiles"     = @{ Cat = "File Search"; Desc = "Alias pointing to universal filescan engine." }
     "flushnet"      = @{ Cat = "Maintenance"; Desc = "Flushes DNS, resets ARP cache, clears NetBIOS, and renews IP lease." }
     "internetspeed" = @{ Cat = "Monitoring";  Desc = "High-accuracy download speed test, true ICMP latency, and jitter." }
     "lockhunt"      = @{ Cat = "App Control"; Desc = "Find and terminate processes locking a stuck file or folder." }
-    "openfile"      = @{ Cat = "File Search"; Desc = "Alias pointing to universal filescan engine." }
     "overview"      = @{ Cat = "Monitoring";  Desc = "Full dashboard: battery, CPU, RAM, disk, uptime, and alerts." }
     "portwatch"     = @{ Cat = "App Control"; Desc = "Find which process is occupying a port and optionally kill it." }
     "quickclean"    = @{ Cat = "Maintenance"; Desc = "Deep clean temp files, Windows Update cache, crash dumps, and Recycle Bin." }

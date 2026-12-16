@@ -18,5 +18,15 @@
 - Uninstall is even cleaner with PATH restoration
 
 ## 0.4.6
-- Basic Functionality updates
+- Basic Functionality Updates
 - Update.ps1 now updates install.ps1 and install.bat files
+
+## 0.5.0
+- All redundant aliases to filescan.ps1 are removed
+- Shortform for filescan.ps1 is now simply f.ps1
+- -o switch for filescan.ps1 now allows users to specify location. Type 'f -h' for help
+- Update.ps1 now allow you to choose which updates to download, however some scripts depend on others. If there is an error where the user chooses a script that needs another to download, retype 'update', and tick the box for the script it needs
+- Update -v now displays the version of the toolkit
+- Sysaudit now has additional features, switches, and a to do list. Added a version number, use -v switch for that
+- Battery has been revamped, added a switch that allows to show Windows battery app. No help switch here tho, its simple enough
+- Overview now is redesigned, adjusted battery and sysaudit tabs on it too, and a new 'clear' switch that removes all links that lead nowhere

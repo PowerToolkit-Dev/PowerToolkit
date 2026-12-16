@@ -13,6 +13,8 @@ param(
     [Parameter(Position = 0)][string]$Version,
     [switch]$Check,
     [switch]$Revert,
+    [Alias('y')][switch]$Yes,
+    [Alias('v')][switch]$Installed,
     [Alias('h')][switch]$Help
 )
 
@@ -25,6 +27,8 @@ UPDATE: keep the toolkit current
   update -0.5      Update only up to version 0.5, including everything before it
   update -Check    Show what is new, without installing
   update -Revert   Undo the last update (same terminal window only)
+  update -y        Skip the questions and install everything ticked by default
+  update -v        Show the installed version
   update -h        Show this help
 '@
     return
@@ -82,6 +86,16 @@ function Get-Names($line) {
 function Test-Differs($a, $b) {
     ((Get-Content -LiteralPath $a) -join "`n") -cne ((Get-Content -LiteralPath $b) -join "`n")
 }
+# Reads a line like "# Requires: filescan, cmdlog" from the top of a script
+function Get-Requires($path) {
+    foreach ($line in Get-Content -LiteralPath $path -TotalCount 40) {
+        if ($line -match '^\s*#\s*Requires:\s*(.+)$') {
+            return @($Matches[1] -split '[,\s]+' | Where-Object { $_ } |
+                ForEach-Object { "$($_ -replace '\.ps1$','').ps1" })
+        }
+    }
+    @()
+}
 
 # Window with check boxes. Returns the ticked items, or $null if cancelled
 function Select-Scripts($items) {
@@ -101,6 +115,17 @@ function Select-Scripts($items) {
     $picked = @(foreach ($i in $list.CheckedIndices) { $items[$i] })
     $form.Dispose()
     if ($answer -eq 'OK') { , $picked }
+}
+
+if ($Installed) {
+    $file = Join-Path $InstallDir 'version.txt'
+    if (Test-Path $file) {
+        Write-Host "Power Toolkit version $((Get-Content $file -Raw).Trim())"
+    }
+    else {
+        Write-Host "Version unknown: no version.txt found." -ForegroundColor Yellow
+    }
+    return
 }
 
 # ---- Revert ----
@@ -174,7 +199,7 @@ try {
     }
     if ($Check) { return }
 
-    if ((Read-Host "`nUpdate to version $target? [Y/N]") -notmatch '^[Yy]$') {
+        if (-not $Yes -and (Read-Host "`nUpdate to version $target? [Y/N]") -notmatch '^[Yy]$') {
         Write-Host "Cancelled. Nothing was changed."
         return
     }
@@ -223,19 +248,41 @@ try {
             if ($exists -and -not (Test-Differs $dest $file.FullName)) { continue }
             $tag = if ($exists) { 'update' } else { 'new' }
             [PSCustomObject]@{
-                Label   = "$($file.BaseName)  ($tag)"
+                Label   = "$($file.BaseName)  ($tag)" + $(if ($needs = Get-Requires $file.FullName) { "  - needs " + (($needs -replace '\.ps1$','') -join ', ') })
                 File    = $file
                 Checked = [bool]($exists -or $recent -contains $file.Name)
             }
         })
 
-    $selected = @()
-    if ($choices.Count) {
+    $selected = @($choices)
+    if ($choices.Count -and -not $Yes) {
         $selected = Select-Scripts $choices
         if ($null -eq $selected) { Write-Host "Cancelled. Nothing was changed."; return }
     }
+    elseif ($Yes) {
+        $selected = @($choices | Where-Object Checked)
+    }
 
-    $install = @($selected | ForEach-Object { $_.File })
+    # Pull in anything the chosen scripts need
+    $byName = @{}
+    foreach ($c in $choices) { $byName[$c.File.Name] = $c }
+    $chosen = [System.Collections.Generic.HashSet[string]]::new(
+        [string[]]@($selected | ForEach-Object { $_.File.Name }), [StringComparer]::OrdinalIgnoreCase)
+    do {
+        $grew = $false
+        foreach ($name in @($chosen)) {
+            foreach ($req in Get-Requires $byName[$name].File.FullName) {
+                if ($byName.ContainsKey($req)) {
+                    if ($chosen.Add($req)) { Write-Host "  Also installing $req (needed by $name)" -ForegroundColor Cyan; $grew = $true }
+                }
+                elseif (-not (Test-Path (Join-Path $InstallDir $req))) {
+                    Write-Warning "$name needs $req, which is not installed and is not in this release."
+                }
+            }
+        }
+    } while ($grew)
+
+    $install = @($chosen | ForEach-Object { $byName[$_].File })
     # The updater itself only moves forward, and goes last
     $self = Join-Path $src 'update.ps1'
     if ($target -eq $latest -and (Test-Path $self)) { $install += Get-Item $self }
@@ -262,7 +309,7 @@ try {
     }
 
     Set-Content -Path $VersionFile -Value "$target" -Encoding ASCII
-        $package = Join-Path $InstallDir 'package'
+    $package = Join-Path $InstallDir 'package'
     if (Test-Path $package) {
         foreach ($f in 'install.ps1', 'Uninstall.ps1', 'Install-Toolkit.bat', 'Uninstall-Toolkit.bat', 'version.txt') {
             $p = Join-Path $root $f
