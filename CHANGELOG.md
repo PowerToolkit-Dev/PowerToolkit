@@ -30,3 +30,8 @@
 - Sysaudit now has additional features, switches, and a to do list. Added a version number, use -v switch for that
 - Battery has been revamped, added a switch that allows to show Windows battery app. No help switch here tho, its simple enough
 - Overview now is redesigned, adjusted battery and sysaudit tabs on it too, and a new 'clear' switch that removes all links that lead nowhere
+
+## 0.5.1
+- On.ps1 allows inline commands, rather than the brief flashes of windows opening. Also, it accurately reports what the system says regarding the effect of the command
+- Sysadmin now reports on the status of sudo, whether its on or off
+- Printer.ps1 makes a debut. Allows for the clearing of the printer spool, ping printers, clear cache, and much more troubleshooting needs

@@ -206,6 +206,24 @@ if ($uac.EnableLUA -ne 1) {
     Add-Result $c 'UAC' 'OK' 'Enabled'
 }
 
+$sudoCmd = Get-Command sudo.exe -ErrorAction SilentlyContinue
+$sudoPolicy = (Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Sudo' -ErrorAction SilentlyContinue).EnableSudo
+if (-not $sudoCmd) {
+    Add-Result $c 'Windows sudo' 'INFO' 'Not available on this Windows (needs Windows 11 24H2 or newer)'
+}
+elseif ($sudoPolicy -eq 0) {
+    Add-Result $c 'Windows sudo' 'OK' 'Disabled by policy'
+}
+else {
+    $mode = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\Sudo' -ErrorAction SilentlyContinue).Enabled
+    switch ($mode) {
+        1 { Add-Result $c 'Windows sudo' 'INFO' 'On (new window mode)' }
+        2 { Add-Result $c 'Windows sudo' 'WARN' 'On (input closed mode)' "Turn it off with 'off sudo' if you don't use it." }
+        3 { Add-Result $c 'Windows sudo' 'WARN' 'On (inline mode, the riskiest)' "Use new window mode, or turn it off with 'off sudo'." }
+        default { Add-Result $c 'Windows sudo' 'OK' 'Off' }
+    }
+}
+
 $rdp = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -ErrorAction SilentlyContinue).fDenyTSConnections
 if ($rdp -eq 0) {
     $nla = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -ErrorAction SilentlyContinue).UserAuthentication

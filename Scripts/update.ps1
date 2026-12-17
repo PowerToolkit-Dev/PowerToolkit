@@ -121,8 +121,7 @@ if ($Installed) {
     $file = Join-Path $InstallDir 'version.txt'
     if (Test-Path $file) {
         Write-Host "Power Toolkit version $((Get-Content $file -Raw).Trim())"
-    }
-    else {
+    } else {
         Write-Host "Version unknown: no version.txt found." -ForegroundColor Yellow
     }
     return

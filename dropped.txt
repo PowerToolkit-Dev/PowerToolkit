@@ -16,4 +16,7 @@ No Changes
 
 ## 0.5.0
 - Findfiles.ps1
-- Openfile.ps1
+- Openfime.ps1
+
+## 0.5.1
+No Changes

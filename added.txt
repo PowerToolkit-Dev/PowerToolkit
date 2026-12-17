@@ -18,3 +18,8 @@ No Changes
 - Sysaudit (revamped, new -v switch)
 - Battery (Revamped)
 - Overview (Revamped and a new switch)
+
+## 0.5.1
+- On.ps1 (Enables for inline sudo)
+- Sysaudit (wider view range)
+- Printer.ps1 (Brand New)
