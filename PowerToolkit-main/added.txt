@@ -1,0 +1,28 @@
+## 0.4.3
+- cmdlog.ps1
+- Update (new switches)
+
+## 0.4.4.5
+- Update (More switches. Use update -h to see))
+
+## 0.4.5
+- Filescan (More switches again!)
+
+## 0.4.6
+No Changes
+
+## 0.5.0
+- f.ps1
+- Filescan (Allows the csv file from -o switch to be saved at a user location)
+- Update (this now has a -v switch which shows version)
+- Sysaudit (revamped, new -v switch)
+- Battery (Revamped)
+- Overview (Revamped and a new switch)
+
+## 0.5.1
+- On.ps1 (Enables for inline sudo)
+- Sysaudit (wider view range)
+- Printer.ps1 (Brand New)
+
+## 0.5.2
+- Gui.ps1 
