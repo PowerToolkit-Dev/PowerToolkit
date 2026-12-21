@@ -20,3 +20,6 @@ No Changes
 
 ## 0.5.1
 No Changes
+
+## 0.5.2
+No Changes

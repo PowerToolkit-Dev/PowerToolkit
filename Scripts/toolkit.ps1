@@ -10,6 +10,8 @@ Write-Host "Version: $toolkitVersion   |   Directory: $scriptDir" -ForegroundCol
 Write-Host "Shortcuts: Type 'T' or 'home' for Dashboard  |  Type 'cmdlog' for Command History`n" -ForegroundColor DarkGray
 Write-Host "To remove the toolkit, type 'uninstall' - don't delete this folder by hand, it won't undo your PATH or execution policy changes.`n" -ForegroundColor DarkYellow
 Write-Host "To check for a new version, type 'update' (it only connects to GitHub when you run it).`n" -ForegroundColor DarkYellow
+Write-Host "Prefer a window? Type 'gui' for the dashboard, 'gui -h' for its help, 'gui -stop' to close it." -ForegroundColor Cyan
+Write-Host "If the dashboard lags, press Ctrl+Shift+6 inside it to shut it down, or type 'gui -stop' here.`n" -ForegroundColor Cyan
 
 # Built-in description registry
 $defaults = @{

@@ -35,3 +35,6 @@
 - On.ps1 allows inline commands, rather than the brief flashes of windows opening. Also, it accurately reports what the system says regarding the effect of the command
 - Sysadmin now reports on the status of sudo, whether its on or off
 - Printer.ps1 makes a debut. Allows for the clearing of the printer spool, ping printers, clear cache, and much more troubleshooting needs
+
+## 0.5.2
+- Added gui.ps1. A graphical interface front end. It is not a new application, but a wrapper over the toolkit that allows user to run the same commands, but easier. It softens the learning curve

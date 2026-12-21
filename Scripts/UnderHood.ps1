@@ -4,6 +4,8 @@ param(
 )
 
 $scriptDir = $PSScriptRoot
+$inGui = [Console]::IsInputRedirected
+if ($inGui) { function Clear-Host { } }
 
 function Get-AvailableCommands {
     # Includes toolkit.ps1 (only excludes underhood itself from inspecting itself)
@@ -92,6 +94,28 @@ function Read-Action {
     Write-Host "[E] Edit  |  [T] Test  |  [Q] Quit" -ForegroundColor Yellow
     Write-Host ""
 
+    if ($inGui) {
+        Write-Host "Tip: to test in a real terminal, type T, press Enter, then type O and press Enter." -ForegroundColor Cyan
+        while ($true) {
+            $choice = Read-Host "Type E, T or Q and press Enter"
+            if ($null -eq $choice) { return "quit" }
+            switch ($choice.Trim()) {
+                "e" { return "edit" }
+                "t" {
+                    Write-Host "WARNING: scripts that read key presses will fail here. Test those in a real terminal." -ForegroundColor Yellow
+                    $next = "$(Read-Host 'Type O to open a real terminal, or press Enter to test here')".Trim()
+                    if ($next -eq 'o') {
+                        Start-Process powershell -WindowStyle Normal -ArgumentList '-NoExit', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", "`"$commandKey`""
+                        Write-Host "Opened in a new window. Press T there to test."
+                        return "quit"
+                    }
+                    return "test"
+                }
+                "q" { return "quit" }
+            }
+        }
+    }
+
     while ($true) {
         $key = [Console]::ReadKey($true)
         switch ($key.Key) {
@@ -150,6 +174,11 @@ while ($true) {
     switch ($action) {
         "edit" {
             $ed = Get-EditorCommand
+            if ($inGui) {
+                Start-Process -FilePath $ed.Cmd -ArgumentList "`"$scriptPath`""
+                Write-Host "Editor opened. Run UnderHood again after saving."
+                exit 0
+            }
             Start-Process -FilePath $ed.Cmd -ArgumentList (@($ed.Args) + "`"$scriptPath`"") -Wait
         }
         "test" {

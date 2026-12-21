@@ -5,10 +5,31 @@
     Monitoring
 #>
 
+function Show-GuiLog {
+    $dir = Join-Path $env:LOCALAPPDATA 'PowerToolkit'
+    $log = Join-Path $dir 'gui-activity.enc'
+    $passFile = Join-Path $dir 'gui-pass.bin'
+    if (-not (Test-Path $log)) { return }
+    Add-Type -AssemblyName System.Security
+    $key = $null
+    if (Test-Path $passFile) { $key = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($passFile), $null, 'CurrentUser') }
+    Write-Host "`nRun from the GUI (last 50):" -ForegroundColor Cyan
+    $lines = foreach ($l in Get-Content $log) {
+        try { [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($l), $key, 'CurrentUser')) } catch { }
+    }
+    $lines | Where-Object { $_ -match '^\S+ \S+\s+run\s' } | Select-Object -Last 50 | ForEach-Object { Write-Host "  $_" -ForegroundColor Green }
+}
+
 $history = Get-History -ErrorAction SilentlyContinue
 
-if (-not $history -or $history.Count -eq 0) {
-    Write-Host "No command history recorded in this session." -ForegroundColor Yellow
+if (-not $history) {
+    $file = Join-Path $env:APPDATA 'Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt'
+    if (Test-Path $file) {
+        Write-Host "Last 50 commands typed in PowerShell windows (no times or durations):" -ForegroundColor Cyan
+        Get-Content $file -Tail 50 -Encoding UTF8 | ForEach-Object { Write-Host "  $_" -ForegroundColor Green }
+    }
+    else { Write-Host "No command history found." -ForegroundColor Yellow }
+    Show-GuiLog
     return
 }
 
@@ -36,5 +57,6 @@ foreach ($entry in $history) {
 }
 
 Write-Host ("-" * 90) -ForegroundColor DarkGray
+Show-GuiLog
 Write-Host "Tip: Type 'h' for quick raw history, or 'cmdlog' for this styled table." -ForegroundColor DarkGray
 Write-Host ""
